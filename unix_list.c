@@ -1,0 +1,38 @@
+#define _POSIX_C_SOURCE 200112L
+
+#include <sys/socket.h>
+#include <netdb.h>
+#include <ifaddrs.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <netdb.h>
+
+
+int main(){
+    struct  ifaddrs  *addressess;
+    if(getifaddrs(&addressess)==-1){
+        printf("getifaddrs call failed\n");
+        return -1;
+    }
+     struct  ifaddrs  *address=addressess;
+     while (address)
+     {
+        int family=address->ifa_addr->sa_family;
+        if(family==AF_INET||family==AF_INET6){
+            printf("%s\t",address->ifa_name);
+             printf("%s\t",family==AF_INET?"IPv4":"IPv6");
+             char ap[100];
+             const int family_size=family==AF_INET?
+             sizeof(struct sockaddr_in):sizeof(struct sockaddr_in6);
+             getnameinfo(address->ifa_addr,family_size,ap,sizeof(ap),0,0,NI_NUMERICHOST);  
+            printf("%s\n", ap);
+        }
+        address = address->ifa_next;
+     }
+     freeifaddrs(addressess);
+return 0;
+
+    
+    
+}
+
